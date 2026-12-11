@@ -28,6 +28,9 @@ project.fragment.lock.json
 .vs/
 .idea/
 .codegraph/
+.agents/
+.impeccable/
+stich_ui/
 *.user
 *.userosscache
 *.suo
