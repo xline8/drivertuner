@@ -1,17 +1,44 @@
-# Driver packages & extraction scratch (large binaries)
+# Driver packages, runtime data & extraction scratch (large binaries / machine-specific state)
 OEM/
 Retail/
 .work/
 extracted/
 backups/
-.codegraph/
+snapshots/
+profiles/
+*.snapshot.json
 
-# .NET build outputs
+# .NET build, publish & test outputs
 bin/
 obj/
-*.user
-*.suo
-.vs/
+publish/
+artifacts/
 TestResults/
 *.trx
 *.coverage
+*.coveragexml
+coverage*.xml
+coverage*.json
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+
+# IDEs, editors & local tooling
+.vs/
+.idea/
+.codegraph/
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+*.sln.iml
+
+# OS & temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store
