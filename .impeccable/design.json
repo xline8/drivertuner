@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T19:00:00+07:00",
+  "title": "Design System: DriverTuner",
+  "extensions": {
+    "colorMeta": {
+      "accent-blue": { "role": "primary", "displayName": "Windows 11 Accent Blue", "canonical": "#60cdff" },
+      "accent-foreground": { "role": "primary", "displayName": "Accent Foreground", "canonical": "#b4e4ff" },
+      "success-dot": { "role": "secondary", "displayName": "Synced Green", "canonical": "#6ccb5f" },
+      "warning-dot": { "role": "secondary", "displayName": "Attention Amber", "canonical": "#ffb955" },
+      "error-surface": { "role": "secondary", "displayName": "Destructive Crimson", "canonical": "#93000a" },
+      "mica-canvas": { "role": "neutral", "displayName": "Dark Mica Canvas", "canonical": "#0f1417" },
+      "rail-surface": { "role": "neutral", "displayName": "Sidebar Rail Lowest", "canonical": "#0a0f12" },
+      "card-surface": { "role": "neutral", "displayName": "Settings Card Low", "canonical": "#171c1f" },
+      "nested-surface": { "role": "neutral", "displayName": "Nested Surface", "canonical": "#1b2023" },
+      "elevated-surface": { "role": "neutral", "displayName": "Interactive High", "canonical": "#262b2e" },
+      "primary-text": { "role": "neutral", "displayName": "On Surface", "canonical": "#dfe3e7" },
+      "muted-text": { "role": "neutral", "displayName": "On Surface Variant", "canonical": "#bdc8cf" },
+      "subtle-mono": { "role": "neutral", "displayName": "Outline / Muted Mono", "canonical": "#889299" }
+    },
+    "typographyMeta": {
+      "page-title": { "displayName": "Page Title", "purpose": "24px/32px SemiBold view header on Home, History, and Advanced." },
+      "section-title": { "displayName": "Section Title", "purpose": "18px/24px SemiBold major content section headings." },
+      "card-title": { "displayName": "Card Title", "purpose": "14.5px/20px SemiBold hardware names, backup titles, and setting titles." },
+      "body": { "displayName": "Body", "purpose": "13.5px/20px Regular explanatory copy." },
+      "caption": { "displayName": "Caption", "purpose": "12.5px/18px Regular secondary labels and helper text." },
+      "mono-caption": { "displayName": "Mono Caption", "purpose": "12px/17px Cascadia Mono tabular registry keys, values, and timestamps." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "fluent-native", "value": "WPF-UI native transitions", "purpose": "Restrained hover/press feedback and indeterminate footer ProgressBar; zero decorative animations." }
+    ],
+    "breakpoints": [
+      { "name": "window-min", "value": "740x600" },
+      { "name": "rail-compact", "value": "860px" },
+      { "name": "window-default", "value": "1180x780" },
+      { "name": "content-max-width", "value": "920px" },
+      { "name": "watchdog-modal", "value": "460px" }
+    ]
+  },
+  "narrative": {
+    "northStar": "The Calm Flight Deck (Windows 11 Dark Mica Settings)",
+    "overview": "Instrument-grade Windows 11 desktop utility built on C# / .NET 10, WPF, and WPF-UI 3.0.5 with Stitch Dark Mica tonal elevation, native Segoe UI Variable + Cascadia Mono typography, opt-in Home OEM selection with sticky Apply bar, Settings-style History and Optional Settings cards, and a fail-safe 15-second screen safety confirmation dialog."
+  }
+}

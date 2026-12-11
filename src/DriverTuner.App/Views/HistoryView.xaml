@@ -1,0 +1,221 @@
+<UserControl x:Class="DriverTuner.App.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             Padding="32,24,32,24">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel HorizontalAlignment="Stretch">
+            <!-- Header -->
+            <Grid Margin="0,0,0,22">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                    <TextBlock x:Name="HeadingText"
+                               Focusable="True"
+                               KeyboardNavigation.IsTabStop="False"
+                               AutomationProperties.HeadingLevel="Level1"
+                               Text="History"
+                               Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="A backup is saved before every change so you can revert to your previous settings anytime."
+                               Style="{StaticResource CaptionTextStyle}"
+                               Margin="0,4,0,0" />
+                </StackPanel>
+                <ui:Button Grid.Column="1"
+                           Content="Open backup folder"
+                           Icon="{ui:SymbolIcon FolderOpen20}"
+                           Style="{StaticResource SecondarySurfaceButtonStyle}"
+                           VerticalAlignment="Top"
+                           Command="{Binding OpenBackupFolderCommand}" />
+            </Grid>
+
+            <!-- Grouped Settings-Style Backup List -->
+            <Border Background="{StaticResource CardSurfaceBrush}"
+                    BorderBrush="{StaticResource CardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Margin="0,0,0,18"
+                    Visibility="{Binding BackupEntries.Count, Converter={StaticResource PosCountToVis}}">
+                <ItemsControl ItemsSource="{Binding BackupEntries}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource DividerBrush}"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="20,16">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding TimestampLabel}"
+                                                           FontFamily="{StaticResource BodyFont}"
+                                                           FontSize="14.5"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                                           Typography.NumeralAlignment="Tabular"
+                                                           Margin="0,0,10,0"
+                                                           VerticalAlignment="Center" />
+                                                <Border Style="{StaticResource SuccessPillStyle}">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Ellipse Width="6" Height="6" Fill="{StaticResource SuccessDotBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                        <TextBlock Text="Available"
+                                                                   FontFamily="{StaticResource BodyFont}"
+                                                                   FontSize="11.5"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource SuccessForegroundBrush}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock Text="{Binding Description}"
+                                                       Style="{StaticResource BodyTextStyle}"
+                                                       FontSize="13"
+                                                       Margin="0,4,0,0" />
+                                            <TextBlock Text="{Binding SummarySubtitle}"
+                                                       Style="{StaticResource MonoCaptionStyle}"
+                                                       Margin="0,2,0,0" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ui:Button Content="Open folder"
+                                                       Icon="{ui:SymbolIcon Folder20}"
+                                                       Style="{StaticResource SecondarySurfaceButtonStyle}"
+                                                       Padding="12,6"
+                                                       FontSize="12.5"
+                                                       Margin="0,0,8,0"
+                                                       Command="{Binding DataContext.OpenBackupEntryFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding}" />
+                                            <ui:Button Content="Restore backup"
+                                                       Icon="{ui:SymbolIcon ArrowCounterclockwise20}"
+                                                       Style="{StaticResource DestructiveButtonStyle}"
+                                                       Padding="12,6"
+                                                       FontSize="12.5"
+                                                       IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       AutomationProperties.Name="{Binding TimestampLabel, StringFormat=Restore backup from {0}}"
+                                                       Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       CommandParameter="{Binding Manifest}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Included Settings Disclosure -->
+                                    <Button Command="{Binding ToggleExpandCommand}"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            HorizontalAlignment="Left"
+                                            Padding="0,8,4,2"
+                                            Margin="0,4,0,0"
+                                            Cursor="Hand"
+                                            AutomationProperties.Name="{Binding IncludedSettingsHeader}">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter />
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ui:SymbolIcon FontSize="14"
+                                                           Foreground="{StaticResource AccentForegroundBrush}"
+                                                           Margin="0,0,6,0"
+                                                           VerticalAlignment="Center">
+                                                <ui:SymbolIcon.Style>
+                                                    <Style TargetType="ui:SymbolIcon">
+                                                        <Setter Property="Symbol" Value="ChevronRight20" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                                                <Setter Property="Symbol" Value="ChevronDown20" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ui:SymbolIcon.Style>
+                                            </ui:SymbolIcon>
+                                            <TextBlock Text="{Binding IncludedSettingsHeader}"
+                                                       FontFamily="{StaticResource BodyFont}"
+                                                       FontSize="12.5"
+                                                       FontWeight="Medium"
+                                                       Foreground="{StaticResource AccentForegroundBrush}" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Border Style="{StaticResource NestedCardStyle}"
+                                            Margin="0,8,0,0"
+                                            Padding="12,10"
+                                            Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}">
+                                        <ItemsControl ItemsSource="{Binding Entries}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border BorderBrush="{StaticResource DividerBrush}"
+                                                            BorderThickness="0,0,0,1"
+                                                            Padding="0,6">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="220" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0"
+                                                                       Text="{Binding ValueName}"
+                                                                       FontFamily="{StaticResource MonoFont}"
+                                                                       FontSize="12"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{StaticResource PrimaryTextBrush}"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       ToolTip="{Binding TargetPath}"
+                                                                       Margin="0,0,12,0" />
+                                                            <TextBlock Grid.Column="1"
+                                                                       Text="{Binding RestoreSummary}"
+                                                                       Style="{StaticResource MonoCaptionStyle}"
+                                                                       TextWrapping="Wrap" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+
+            <!-- Empty State -->
+            <Border Style="{StaticResource CardContainerStyle}"
+                    Margin="0,0,0,18"
+                    Visibility="{Binding Backups.Count, Converter={StaticResource ZeroCountToVis}}">
+                <StackPanel>
+                    <TextBlock Text="No backups yet" Style="{StaticResource CardTitleStyle}" />
+                    <TextBlock Text="Backups and emergency .reg revert scripts are created automatically the first time you apply OEM settings."
+                               Style="{StaticResource CaptionTextStyle}"
+                               Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Activity Log Card -->
+            <Border Style="{StaticResource CardContainerStyle}" Padding="16,12">
+                <Expander Header="Activity log" IsExpanded="False">
+                    <ListBox ItemsSource="{Binding ActivityLogs}"
+                             AutomationProperties.Name="Activity log entries"
+                             Background="{StaticResource NestedSurfaceBrush}"
+                             BorderBrush="{StaticResource DividerBrush}"
+                             BorderThickness="1"
+                             MaxHeight="280"
+                             Margin="0,10,0,0"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="12"
+                             Foreground="{StaticResource MutedTextBrush}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" ToolTip="{Binding}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Expander>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

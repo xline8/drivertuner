@@ -1,0 +1,17 @@
+# Driver packages & extraction scratch (large binaries)
+OEM/
+Retail/
+.work/
+extracted/
+backups/
+.codegraph/
+
+# .NET build outputs
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+*.coverage
