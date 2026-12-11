@@ -31,6 +31,8 @@ project.fragment.lock.json
 .agents/
 .impeccable/
 stich_ui/
+GLOSSARY.md
+PRODUCT.md
 *.user
 *.userosscache
 *.suo
