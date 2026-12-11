@@ -20,13 +20,13 @@
 </p>
 
 <p align="center">
-  <a href="#overview">Overview</a> |
-  <a href="#features">Features</a> |
-  <a href="#safety-model">Safety Model</a> |
-  <a href="#getting-started">Getting Started</a> |
-  <a href="#cli-usage">CLI Usage</a> |
-  <a href="#project-structure">Project Structure</a> |
-  <a href="#testing">Testing</a>
+  <a href="#-overview">Overview</a> |
+  <a href="#-features">Features</a> |
+  <a href="#-safety-model">Safety Model</a> |
+  <a href="#-getting-started">Getting Started</a> |
+  <a href="#-cli-usage">CLI Usage</a> |
+  <a href="#-project-structure">Project Structure</a> |
+  <a href="#-testing">Testing</a>
 </p>
 
 </div>
@@ -35,7 +35,7 @@
 
 > Native Windows 11 desktop application and CLI that diffs OEM GPU driver packages against newer retail WHQL installers, extracts manufacturer-specific registry deltas, and re-applies them safely after every driver update.
 
-## Overview
+## 📍 Overview
 
 Laptop manufacturers ship panel timings, DisplayPort/HDMI workarounds, Vari-Bright defaults, and hybrid power keys inside older OEM drivers and DCH Extension INFs. Installing a newer retail WHQL driver from AMD or NVIDIA frequently drops or overwrites those values, causing flicker, stutter, or broken sleep states.
 
@@ -46,7 +46,7 @@ DriverTuner extracts those OEM deltas once into a reusable profile and re-applie
 
 ---
 
-## Features
+## ✨ Features
 
 | Feature | Details |
 | :--- | :--- |
@@ -59,7 +59,7 @@ DriverTuner extracts those OEM deltas once into a reusable profile and re-applie
 
 ---
 
-## Safety Model
+## 🛡️ Safety Model
 
 DriverTuner never patches driver binaries, enables test signing, or repacks unsigned INFs. All changes are restricted to Windows Registry values and official NVAPI calls, and the application runs completely offline with zero telemetry or background services.
 
@@ -72,7 +72,7 @@ DriverTuner never patches driver binaries, enables test signing, or repacks unsi
 
 ---
 
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
 
@@ -103,7 +103,9 @@ dotnet run --project src/DriverTuner.App
 
 ---
 
-## CLI Usage
+## 💻 CLI Usage
+
+The CLI is read-only (hardware detection, INF diffing, profile export, drift checks, live snapshots, and Extension INF pre-flight) and runs without Administrator elevation. Live registry apply and rollback use the desktop app (`DriverTuner.App`) so every write is guarded by the interactive 15-second screen watchdog.
 
 ```powershell
 # Detect active GPUs, AMD ACP audio, driver versions, and hardware IDs
@@ -142,7 +144,7 @@ Run `dotnet run --project src/DriverTuner.Cli -- help` for full argument details
 
 ---
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 DriverTuner/
@@ -175,7 +177,7 @@ All JSON and backup writes use atomic temp-file replacement.
 
 ---
 
-## Testing
+## 🧪 Testing
 
 ```powershell
 dotnet test DriverTuner.sln
@@ -195,13 +197,13 @@ Full read-only diff and drift verification is documented in [docs/OEM_VS_RETAIL_
 
 ---
 
-## Limitations
+## ⚠️ Limitations
 
 DriverTuner targets Windows 11 x64 exclusively; Windows 10 and ARM64 builds are not provided. OEM Extension INF staging remains experimental, so always confirm `.cat` WHQL signatures and Hardware ID matches before staging. Primary hardware testing covers Acer hybrid AMD/NVIDIA hardware (`SUBSYS_17581025`); verify other OEM models with backups and System Restore enabled.
 
 ---
 
-## License
+## 📝 License
 
 Released under the [MIT License](LICENSE).
 
