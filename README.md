@@ -1,72 +1,107 @@
+<div id="top"></div>
+
 <div align="center">
 
-<img src="docs/assets/drivertuner-logo.png" alt="DriverTuner" width="440" />
+<a href="#top">
+  <img src="docs/assets/drivertuner-logo.png" alt="DriverTuner Logo" width="60%" />
+</a>
 
-<p><strong>Keep OEM laptop GPU registry tuning intact when upgrading to newer AMD and NVIDIA retail WHQL drivers.</strong></p>
+<p align="center">
+  <em>Preserve OEM laptop GPU tuning when upgrading to newer AMD and NVIDIA retail WHQL drivers.</em>
+</p>
 
-[![Windows 11 x64](https://img.shields.io/badge/Windows%2011-x64-0078D6?style=flat-square&logo=windows11&logoColor=white)](#requirements)
-[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&logo=dotnet&logoColor=white)](#build-and-run)
-[![Tests](https://img.shields.io/badge/xUnit-46%20passing-10B981?style=flat-square)](#testing)
+<p align="center">
+  <img src="https://img.shields.io/badge/Windows%2011-x64-0078D6?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11 x64" />
+  <img src="https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10" />
+  <img src="https://img.shields.io/badge/C%23-WPF--UI%20Fluent-239120?style=flat-square&logo=csharp&logoColor=white" alt="C# WPF-UI" />
+  <img src="https://img.shields.io/badge/Safety-Registry%20%26%20NVAPI%20Only-10B981?style=flat-square" alt="Registry and NVAPI Only" />
+  <img src="https://img.shields.io/badge/xUnit-46%20Passing-0EA5E9?style=flat-square" alt="46 xUnit Tests Passing" />
+</p>
+
+<p align="center">
+  <a href="#-overview">Overview</a> •
+  <a href="#-features">Features</a> •
+  <a href="#-safety-model">Safety Model</a> •
+  <a href="#-getting-started">Getting Started</a> •
+  <a href="#-cli-usage">CLI Usage</a> •
+  <a href="#-project-structure">Project Structure</a> •
+  <a href="#-testing">Testing</a>
+</p>
 
 </div>
 
 ---
 
-Laptop vendors ship panel timings, DisplayPort/HDMI quirks, Vari-Bright defaults, and hybrid power tweaks inside older OEM drivers and DCH Extension INFs. Upgrading to newer retail WHQL drivers from AMD or NVIDIA often resets or drops those registry values, causing flicker, stutter, or sleep regressions.
+> Native Windows 11 desktop application and CLI that diffs OEM GPU driver packages against newer retail WHQL installers, extracts the manufacturer-specific registry deltas, and re-applies them safely after every driver update.
 
-DriverTuner diffs your OEM driver package against the retail installer, saves the OEM-specific deltas as a profile, and re-applies them after future driver updates. It only writes to the Windows Registry and NVIDIA's official NVAPI (`nvapi64.dll`). Signed `.inf`, `.sys`, and `.dll` binaries are never modified, so WHQL signatures, Secure Boot, and kernel anti-cheat remain untouched.
+## 📍 Overview
+
+Laptop manufacturers ship panel timings, DisplayPort/HDMI workarounds, Vari-Bright defaults, and hybrid power keys inside older OEM drivers and DCH Extension INFs. Installing a newer retail WHQL driver from AMD or NVIDIA frequently drops or overwrites those values, causing flicker, stutter, or broken sleep states.
+
+DriverTuner extracts those OEM deltas once into a reusable profile and re-applies them after future driver upgrades. Every write stays strictly inside the Windows Registry and NVIDIA's official NVAPI (`nvapi64.dll`). Signed `.inf`, `.sys`, and `.dll` files are never modified, keeping WHQL signatures, Secure Boot, and kernel anti-cheat intact.
 
 > [!IMPORTANT]
-> DriverTuner writes under `HKLM` and can restart display adapters live. Every apply writes a JSON backup and a clickable `.reg` revert file first, then opens a 15-second confirmation dialog that automatically rolls back if you do not confirm. Test on new hardware with Windows System Restore enabled.
+> DriverTuner writes under `HKLM` and can restart display adapters live. Every apply creates an atomic JSON backup and a clickable emergency `.reg` revert script first, then runs a 15-second confirmation watchdog that rolls back automatically if you do not confirm. Keep Windows System Restore enabled when testing on new hardware.
 
-## What it does
+---
 
-- **OEM vs. Retail INF diffing:** Parses Base INFs and DCH Extension INFs (such as `amduw23e.inf`), picks the highest matching Windows target, normalizes versioned AMD service names, and handles NVIDIA `nvlddmkm` 560+/600+ `Parameters\` path moves.
-- **Direct installer extraction:** Reads AMD and NVIDIA `.exe` installers, extracted folders, or live `DriverStore` packages. Uses 7-Zip if installed and falls back to Windows 11's built-in `tar.exe` by slicing the 7-Zip SFX header.
-- **Strict key classification:** A hard blocklist rejects binary paths, driver version strings, COM/CLSID entries, and MediaFoundation keys. Curated display, power, and hybrid keys are enabled by default; unclassified OEM keys stay unchecked as explicit opt-in.
-- **Drift detection & rollback:** Checks active registry values against your saved profile (`Active`, `Missing`, `Changed`), lets you apply per GPU or per key, and restores any previous backup from History.
-- **NVIDIA Global Profile (NVAPI):** Reads and updates curated NVIDIA Base Profile settings via `nvapi64.dll` without touching `nvdrsdb*.bin`.
-- **OEM Extension INF pre-flight (experimental):** Verifies `.cat` WHQL signatures, active Hardware ID matches, and `pnputil` `ExtensionId` conflicts before staging or removing OEM display/audio Extension INFs.
+## ✨ Features
 
-## Safety guarantees
+| Feature | Details |
+| :--- | :--- |
+| **OEM vs. Retail INF Diffing** | Merges Base INFs with DCH Extension INFs (e.g., `amduw23e.inf`), selects the highest matching Windows target, normalizes versioned AMD service names, and handles NVIDIA `nvlddmkm` 560+/600+ `Parameters\` path moves. |
+| **Direct Package Extraction** | Accepts AMD and NVIDIA `.exe` installers, extracted folders, or live `DriverStore` packages. Uses 7-Zip when available and falls back to Windows 11's built-in `tar.exe` by slicing the 7-Zip SFX header. |
+| **Three-Tier Key Classification** | Hard blocklist rejects binary paths, driver version metadata, COM/CLSID entries, and MediaFoundation keys. Curated display, power, and hybrid keys are enabled by default; unclassified OEM keys stay unchecked as opt-in. |
+| **Drift Detection & Rollback** | Compares live registry values against saved profiles (`Active`, `Missing`, `Changed`), supports per-GPU or per-key selection, and restores any previous backup from History. |
+| **NVIDIA Base Profile (NVAPI)** | Reads and updates curated NVIDIA Global Profile settings through `nvapi64.dll` without touching binary `nvdrsdb*.bin` files. |
+| **Extension INF Pre-Flight *(Experimental)*** | Validates `.cat` WHQL signatures, active Hardware ID matches, and `pnputil` `ExtensionId` conflicts before staging or removing OEM display/audio Extension INFs. |
 
-1. **No binary edits.** Tuning is strictly Windows Registry + official NVAPI.
-2. **Blocklist enforced twice.** Unsafe keys are filtered during diffing and rejected again before apply.
-3. **Backup before write.** Every apply saves an atomic JSON manifest and a double-clickable emergency `.reg` rollback script under `%APPDATA%\DriverTuner\backups\`.
-4. **15-second watchdog.** After writing and restarting the adapter (`cfgmgr32.dll`), a topmost dialog counts down. `Esc`, `Alt+F4`, clicking **Revert now**, or timeout restores the backup automatically.
-5. **Reboot separation.** Keys that require a reboot (`MPO`, `DWM`, service parameters) are kept separate from live-restartable display class (`HKR`) values.
-6. **Offline.** No network calls, no telemetry, no background service.
+---
 
-## Requirements
+## 🛡️ Safety Model
 
-- Windows 11 x64 (`net10.0-windows`)
-- [.NET 10 SDK](https://dotnet.microsoft.com/) with the Windows Desktop workload
-- Administrator rights for the WPF app (`requireAdministrator`) and any registry write or driver restart. Read-only CLI commands run without elevation.
-- Optional: 7-Zip (falls back to built-in `tar.exe`)
+- **Registry & NVAPI only:** No binary patching, no test-signing mode, and no unsigned INF repacking.
+- **Double-checked blocklist:** High-risk paths are filtered during diffing and re-checked immediately before apply.
+- **Atomic backup before write:** Saves a JSON manifest and a double-clickable `.reg` revert file under `%APPDATA%\DriverTuner\backups\` prior to any change.
+- **15-second auto-revert watchdog:** Restarts the affected display adapter (`cfgmgr32.dll`) and opens a topmost countdown dialog. `Esc`, `Alt+F4`, clicking **Revert now**, or timeout restores the backup automatically.
+- **Reboot-aware separation:** Keys requiring a reboot (`MPO`, `DWM`, service parameters) are separated from live-restartable display class (`HKR`) settings.
+- **Fully offline:** Zero telemetry, zero network calls, and no background service.
 
-## Build and run
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- **OS:** Windows 11 x64 (`net10.0-windows`)
+- **SDK:** [.NET 10 SDK](https://dotnet.microsoft.com/) with the Windows Desktop workload
+- **Privileges:** Administrator elevation for the WPF app (`requireAdministrator`) and write/restart actions (read-only CLI commands run without elevation)
+- **Optional:** 7-Zip for faster extraction (falls back to built-in `tar.exe`)
+
+### Build
 
 ```powershell
 dotnet restore DriverTuner.sln
 dotnet build DriverTuner.sln -c Release -warnaserror
-dotnet test DriverTuner.sln
 ```
 
-### Desktop app
+### Run the Desktop App
 
 ```powershell
 dotnet run --project src/DriverTuner.App
 ```
 
 1. Open **Advanced tools → Build profile**.
-2. Pick your OEM driver folder (or a `DriverStore` package) and the newer retail WHQL `.exe` or extracted folder.
-3. Run **Compare**, review the settings, and click **Save profile**.
-4. After installing a newer retail driver, open **Home** to see drifted or missing keys and re-apply with the watchdog active.
+2. Select your OEM driver folder (or a `DriverStore` package) and the newer retail WHQL `.exe` or extracted folder.
+3. Click **Compare**, review the delta list, and click **Save profile**.
+4. After installing a newer retail driver, open **Home** to inspect drift and re-apply with the watchdog enabled.
 
-### CLI
+---
+
+## 💻 CLI Usage
 
 ```powershell
-# List active GPUs, AMD ACP audio, driver versions, and hardware IDs
+# Detect active GPUs, AMD ACP audio, driver versions, and hardware IDs
 dotnet run --project src/DriverTuner.Cli -- scan
 
 # Diff an OEM AMD package against a retail Adrenalin installer
@@ -75,7 +110,7 @@ dotnet run --project src/DriverTuner.Cli -- diff `
   --oem .\OEM\AMD `
   --retail .\Retail\whql-amd-software-adrenalin-edition-26.11.2-win11-a.exe
 
-# Diff NVIDIA and save a profile
+# Diff NVIDIA and export a reusable profile
 dotnet run --project src/DriverTuner.Cli -- diff `
   --vendor nvidia `
   --oem .\OEM\NVDIA `
@@ -83,76 +118,97 @@ dotnet run --project src/DriverTuner.Cli -- diff `
   --save-profile .\profiles\oem-nvidia.json
 ```
 
-| Command | Purpose |
+<details>
+<summary><strong>All CLI Commands</strong></summary>
+
+| Command | Description |
 | :--- | :--- |
 | `scan` | Detect active GPUs, AMD ACP audio, hardware IDs, INF sections, and service names. |
 | `diff --vendor <amd\|nvidia> --oem <path> --retail <path>` | Extract (if needed) and diff OEM vs. Retail INF tuning deltas. Supports `--hwid` and `--save-profile`. |
 | `drift <profile.json>` | Compare a saved profile against live registry values (`Synced`, `Missing`, `Drifted`). |
-| `snapshot-save [--label <name>] [--out <file>]` | Save a read-only baseline of live GPU registry keys and NVAPI DRS values. |
+| `snapshot-save [--label <name>] [--out <file>]` | Capture a read-only baseline of live GPU registry keys and NVAPI DRS values. |
 | `snapshot-diff <baseline.snapshot.json> [--vendor <amd\|nvidia\|all>]` | Diff a saved snapshot against the current live system. |
 | `check-ext <oem-dir>` | Run WHQL `.cat`, HWID, and DriverStore conflict checks on OEM Extension INFs. |
-| `drs` | Dump curated NVIDIA Base Profile settings via `nvapi64.dll`. |
+| `drs` | Read curated NVIDIA Global Base Profile settings via `nvapi64.dll`. |
 
-Run `dotnet run --project src/DriverTuner.Cli -- help` for full options.
+Run `dotnet run --project src/DriverTuner.Cli -- help` for full argument details.
 
-## Repository layout
+</details>
+
+---
+
+## 📁 Project Structure
 
 ```text
-src/
-  DriverTuner.Core/    # INF parser, diff engine, safety policy, applier, NVAPI, workspace facade
-  DriverTuner.App/     # WPF-UI Fluent desktop app (Dark Mica, MVVM)
-  DriverTuner.Cli/     # CLI frontend sharing DriverTuner.Core
-tests/
-  DriverTuner.Core.Tests/   # 46 xUnit tests (Core + ViewModels with in-memory fakes)
-docs/
-  assets/                   # Logo and media
-  OEM_VS_RETAIL_DIFF.md     # Hardware diff report (SUBSYS_17581025)
-DESIGN.md                   # UI tokens and Dark Mica layout spec
-DriverTuner.sln
+DriverTuner/
+├── src/
+│   ├── DriverTuner.Core/        # Shared domain engine (INF parser, diff, safety, applier, NVAPI)
+│   ├── DriverTuner.App/         # WPF-UI Fluent desktop client (Dark Mica, MVVM)
+│   └── DriverTuner.Cli/         # Scriptable CLI sharing DriverTuner.Core
+├── tests/
+│   └── DriverTuner.Core.Tests/  # 46 xUnit tests (Core + ViewModels using in-memory seams)
+├── docs/
+│   ├── assets/                  # Logo and documentation media
+│   └── OEM_VS_RETAIL_DIFF.md    # Real hardware diff report (SUBSYS_17581025)
+└── DriverTuner.sln
 ```
 
-### Local data paths
+<details>
+<summary><strong>Local Data Paths (Atomic Persistence)</strong></summary>
 
-| Data | Location |
+| Data | Default Path |
 | :--- | :--- |
-| Profiles | `%APPDATA%\DriverTuner\profiles\` |
-| Backups & `.reg` scripts | `%APPDATA%\DriverTuner\backups\` |
-| Live snapshots | `%APPDATA%\DriverTuner\snapshots\` |
-| Temp extraction cache | `%TEMP%\DriverTunerExtract\` |
+| OEM Profiles | `%APPDATA%\DriverTuner\profiles\` |
+| Backups & `.reg` Revert Scripts | `%APPDATA%\DriverTuner\backups\` |
+| Live Snapshots | `%APPDATA%\DriverTuner\snapshots\` |
+| Extraction Cache | `%TEMP%\DriverTunerExtract\` |
 
 All JSON and backup writes use atomic temp-file replacement.
 
-## Testing
+</details>
+
+---
+
+## 🧪 Testing
 
 ```powershell
 dotnet test DriverTuner.sln
 ```
 
-The xUnit suite runs 46 tests against in-memory registry, process, and system-effect adapters, so running tests does not touch the host OS.
+The xUnit suite runs **46 deterministic tests** against in-memory registry, process, and system-effect adapters without touching the host OS.
 
-### Verified hardware
+### Verified Hardware
 
-Documented in [docs/OEM_VS_RETAIL_DIFF.md](docs/OEM_VS_RETAIL_DIFF.md) on an Acer hybrid laptop (`SUBSYS_17581025`, Windows 11 Build `26300`):
+Full read-only diff and drift verification is documented in [docs/OEM_VS_RETAIL_DIFF.md](docs/OEM_VS_RETAIL_DIFF.md) on an Acer hybrid laptop (`SUBSYS_17581025`, Windows 11 Build `26300`):
 
-| Device | OEM baseline | Retail driver tested |
+| Device | OEM Baseline | Retail Driver Verified |
 | :--- | :--- | :--- |
 | AMD Radeon Graphics (Rembrandt) | `32.0.11038.15002` + `amduw23e.inf` | Adrenalin `26.11.2` WHQL |
 | AMD Audio Co-Processor (ACP) | `amdacpbusext.inf` (`ACP_6_0`) | Adrenalin `26.11.2` WHQL |
 | NVIDIA GeForce RTX 3050 6GB Laptop | `31.0.15.5176` (`551.76`) | Game Ready `621.47` WHQL |
 
-## Limitations
+---
 
-- Windows 11 x64 only (no Windows 10 or ARM64 builds).
-- Dark Mica theme only; light and High Contrast themes are not implemented yet.
-- Extension INF staging is experimental; always check `.cat` signature and HWID match first.
-- Primary hardware testing is on Acer hybrid AMD/NVIDIA hardware (`SUBSYS_17581025`). Verify on other OEM models with backups and System Restore enabled.
+## 📌 Roadmap & Limitations
 
-## License
+- [x] Dual-vendor AMD & NVIDIA INF diffing with DCH Extension INF merging
+- [x] Fail-safe apply pipeline with JSON + `.reg` backup and 15-second auto-revert watchdog
+- [x] Live registry & NVAPI DRS snapshots and drift detection
+- [ ] Light theme and Windows High Contrast support (currently Dark Mica only)
+- [ ] Broader OEM validation beyond Acer hybrid hardware (`SUBSYS_17581025`)
 
-No license file is included yet. All rights are reserved by the author until a `LICENSE` file is added.
+*Platform target is Windows 11 x64 only. OEM Extension INF staging remains experimental; always verify `.cat` signatures and HWID matches first.*
+
+---
+
+## 📝 License
+
+No license file is included in this repository yet. All rights are reserved by the author until a `LICENSE` file is added.
 
 ---
 
 <div align="center">
-<sub>Independent utility. Not affiliated with AMD, NVIDIA, Microsoft, or any laptop manufacturer.</sub>
+  <sub>DriverTuner is an independent utility and is not affiliated with AMD, NVIDIA, Microsoft, or any laptop manufacturer.</sub>
+  <br /><br />
+  <a href="#top"><strong>⬆ Back to Top</strong></a>
 </div>

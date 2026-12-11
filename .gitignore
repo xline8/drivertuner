@@ -33,6 +33,7 @@ project.fragment.lock.json
 stich_ui/
 GLOSSARY.md
 PRODUCT.md
+DESIGN.md
 *.user
 *.userosscache
 *.suo
